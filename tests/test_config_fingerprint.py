@@ -64,6 +64,9 @@ def test_run_block_does_not_change_the_fingerprint():
         ("generation", "coverage_tags", False),
         ("generation", "explorer_guidelines", False),
         ("generation", "withhold_discoverable_ids", True),
+        ("generation", "use_single_env_state", True),
+        ("generation", "single_env_state_id", "229360a_1"),
+        ("generation", "hide_active_task", True),
         ("accumulation", "max_failures", 2),
     ],
 )
@@ -72,6 +75,24 @@ def test_execution_semantics_change_the_fingerprint(block, field, value):
     before = config_fingerprint(c)
     setattr(getattr(c, block), field, value)
     assert config_fingerprint(c) != before, f"{block}.{field} must be fingerprinted"
+
+
+def test_a_field_added_after_v5_is_not_hashed_at_its_default(monkeypatch):
+    """Adding `use_single_env_state` / `single_env_state_id` must not move the hash of any
+    existing run folder."""
+    c = _cfg()
+    with_field = config_fingerprint(c)
+    to_dict = c.to_dict
+
+    def without_field():
+        d = to_dict()
+        d["generation"].pop("use_single_env_state")
+        d["generation"].pop("single_env_state_id")
+        d["generation"].pop("hide_active_task")
+        return d
+
+    monkeypatch.setattr(c, "to_dict", without_field)
+    assert config_fingerprint(c) == with_field
 
 
 # ── the version pass-through ─────────────────────────────────────────────────
@@ -139,4 +160,4 @@ def test_every_fingerprinted_block_is_covered_by_the_current_version() -> None:
         "agent", "memory", "accumulation", "generation",
         "appworld", "tau2", "automationbench", "provider_routing",
     ), "blocks changed: bump _FINGERPRINT_VERSION, then update this list"
-    assert _FINGERPRINT_VERSION == 5
+    assert _FINGERPRINT_VERSION == 6

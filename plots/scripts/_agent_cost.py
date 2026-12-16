@@ -100,7 +100,7 @@ def explorer_turns(run: Path) -> list[tuple[int, int]]:
         except (OSError, ValueError):
             continue
         calls = [rec.get("explorer") or {}]
-        calls += (rec.get("refinements") or []) + (rec.get("novelty_refinements") or [])
+        calls += rec.get("refinements") or []
         for call in calls:
             tr = call.get("transcript") or []
             if not tr and not call.get("artifact"):

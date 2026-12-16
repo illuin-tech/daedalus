@@ -1,0 +1,15 @@
+# Paper: Table 9, single world with no app excluded: evaluates the single-world, all-apps bank
+# (configs/appworld/generation/single_world_all_apps.yaml); identical to single_world.yaml otherwise.
+# Output: outputs/inference/appworld/seed-worlds/single-world_all-apps/
+benchmark: appworld
+experiment_name: single-world_all-apps
+category: seed-worlds
+appworld:
+  dataset: test_normal
+memory:
+  enabled: true
+  pool_path: outputs/daedalus/appworld_single-world_all-apps/consolidated_pool.json
+  heuristics_at_start: true
+run:
+  num_runs: 5
+  parallel: 30

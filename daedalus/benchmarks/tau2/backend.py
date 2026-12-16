@@ -125,7 +125,6 @@ class Tau2GenerationBackend(GenerationBackend):
         ctx: str,
         spec: dict[str, Any],
         path: list[str],
-        novelty: float,
         refinements: int,
     ) -> dict[str, Any]:
         task = spec_to_task(spec, ctx)
@@ -136,7 +135,6 @@ class Tau2GenerationBackend(GenerationBackend):
             "native_task": task.model_dump(mode="json"),
             "path": path,
             "sandbox_id": ctx,
-            "novelty": novelty,
             "refinements": refinements,
         }
 

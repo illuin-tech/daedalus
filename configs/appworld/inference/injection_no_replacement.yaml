@@ -1,4 +1,4 @@
-# Paper: Table 10 cumulative, no replacement.
+# Paper: Table 11 cumulative, no replacement.
 # Output: outputs/inference/appworld/memory-use/qwen3-emb_k5_no-replacement/
 benchmark: appworld
 experiment_name: qwen3-emb_k5_no-replacement

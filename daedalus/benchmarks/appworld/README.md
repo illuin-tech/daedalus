@@ -17,7 +17,7 @@ accumulation) and `GenerationBackend` (self-play generation).
 | `backend.py` | `AppWorldGenerationBackend`: sandbox worlds, LLM-judge grading, held-out-app screening of mined heuristics |
 | `hidden_apps.py` | hides `generation.excluded_apps` from the explorer, on the code channel and in every output |
 | `direct_explore.py` | explorer-only sessions for the two exploration-only ablations (Table 3) |
-| `paths.py` | `app.tool` call paths from code and from a spec, used for grounding and for the novelty filter |
+| `paths.py` | `app.tool` call paths from code and from a spec, used for grounding |
 
 ## How the paper uses it
 
@@ -25,12 +25,20 @@ accumulation) and `GenerationBackend` (self-play generation).
   Both are AppWorld's own splits, and task ids are AppWorld's.
 - **Models:** solver `gpt-5.4-mini` (provider-default reasoning), step ceiling 30
   (`agent.max_turns`). Every auxiliary role (explorer, judge, extractor) is `gpt-5.4` at high effort.
-- **Generation** runs 90 sessions. Each session plays in the initial world of one **train** task
-  (`generation.sandbox_dataset: train`); that task's instruction and verifier are never read, so
-  generation never touches a test-split world. **Gmail and Amazon are held out**
-  (`generation.excluded_apps: [gmail, amazon]`) because they appear only in `test_challenge`. This
-  run alone also used an early novelty filter (`min_novelty: 0.05`), which is not part of the
-  general method (Appendix E).
+- **Generation** runs 90 sessions using worlds from the `train` split. The default generation
+  config holds out Gmail and Amazon because they appear only in `test_challenge`.
+- **Single world** (`generation.use_single_env_state: true`): every session, and the survey,
+  plays in the first world of `sandbox_dataset` instead. On `train` that is `82e2fac_1`, the
+  world PREPING builds in; its only difference from AppWorld's shared base database is its
+  supervisor's profile. `configs/appworld/generation/single_world.yaml` reuses the same
+  coverage survey and held-out apps as `daedalus.yaml`.
+  `configs/appworld/inference/single_world.yaml` evaluates it. The `single_world_{2,3}.yaml` pairs are
+  identical second and third runs (only the names differ), to measure how much generation alone
+  varies (Table 9). `generation.single_env_state_id` pins another world of `sandbox_dataset`
+  instead of the first. The `single_world_all_apps.yaml` variant runs five explorers with
+  all apps available and uses its own coverage survey.
+  Solver traces are named `<world>_s<session>_[r<k>_]attempt<n>.json`, so sessions sharing a
+  world do not overwrite each other (the released runs predate this and use `<world>_[r<k>_]attempt<n>.json`).
 - Configs are in `configs/appworld/{inference,accumulation,generation}/`.
 
 ## Setup

@@ -1,0 +1,15 @@
+# Paper: Table 9, single world, run 2: evaluates the second single-world bank (single_world_2.yaml);
+# identical to single_world.yaml otherwise.
+# Output: outputs/inference/appworld/seed-worlds/single-world_2/
+benchmark: appworld
+experiment_name: single-world_2
+category: seed-worlds
+appworld:
+  dataset: test_normal
+memory:
+  enabled: true
+  pool_path: outputs/daedalus/appworld_single-world_2/consolidated_pool.json
+  heuristics_at_start: true
+run:
+  num_runs: 5
+  parallel: 30

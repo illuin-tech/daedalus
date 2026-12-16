@@ -1,0 +1,16 @@
+# Paper Table 9, single world, generation run 1 of 3. All 90 sessions use 82e2fac_1.
+# The coverage survey and held-out apps match daedalus.yaml.
+# Output: outputs/daedalus/appworld_single-world/
+benchmark: appworld
+experiment_name: appworld_single-world
+appworld:
+  dataset: train
+accumulation:
+  extraction_reasoning_effort: high
+generation:
+  use_single_env_state: true
+  num_explorers: 3
+  coverage_tags_path: outputs/environment-survey/appworld/coverage_goal_train_2026-08-17_170214.txt
+  excluded_apps:
+  - gmail
+  - amazon

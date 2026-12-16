@@ -87,8 +87,9 @@ in [`config.py`](daedalus/core/config.py): Nr = 5, Nf = 8, Ns = 3 and 40 explore
 | `consolidate <run> --strategy dedup\|hierarchical` | Tables 6 and 7 |
 | `naive_explorer --max-turns 100 --exclude-apps gmail,amazon --name appworld_ablation-A` | Table 3, row A |
 | generation configs `ablation_*` (`generation.stage`) | Table 3, rows B and C |
+| generation and inference configs `single_world*` (`generation.use_single_env_state`) | Table 9 |
 | `tasks_as_test_set --generation <run> --model <model> [--own-heuristic]` | Section 5.3 and Appendix C |
-| `retrieval_diversity <run>...` | Table 10, "Distinct" column |
+| `retrieval_diversity <run>...` | Table 11, "Distinct" column |
 | `references.<method>.accumulation` / `references.<method>.run` | the baselines ([README](references/README.md)) |
 | `bash plots/all.sh` | every figure ([README](plots/README.md)) |
 
@@ -118,13 +119,17 @@ outputs/
 ├── baselines/<method>/inference/<benchmark>/     the five re-implemented baselines' evaluations
 ├── inference/<benchmark>/<section>/<run>/        run_<i>/<task>.json, evaluation.json
 ├── environment-survey/<benchmark>/               the Surveyor's output (Section 3)
-└── evaluation-proxy/<generation run>/<model>/    generated tasks as a test set (Section 5.3)
+├── evaluation-proxy/<generation run>/<model>/    generated tasks as a test set (Section 5.3)
+└── condition-audit/                              audit of the Explorer's success conditions (Table 17)
 ```
 
 Folders are named after the paper. The `inference/` sections are `main-results` (Table 1),
 `cross-family` (Table 2, Figure 1), `pipeline-ablation` (Table 3), `judge-validation`
 (Table 4), `aux-model` (Table 5), `exploration-budget` (Figure 6, Table 7), `memory-use`
-(Tables 6, 9, 10, Figure 7), `extractor-choice` (Table 8) and `evaluation-proxy` (Figure 8);
+(Tables 6, 10, 11, Figure 7), `extractor-choice` (Table 8), `seed-worlds` (Table 9),
+`equal-budget` (Appendix F), `preping-consolidator` and `gpt-5.4-agent` (Appendix H) and
+`evaluation-proxy` (Figure 8). Table 1 has three banks per method: bank 1 has no suffix, and
+banks 2 and 3 add `_bank2` and `_bank3` to the folder name;
 [`experiments-paths.md`](experiments-paths.md) maps every paper item to its folders. Each run
 folder holds a `config.yaml` snapshot and a per-call `usage/` cost ledger, and each config's
 `experiment_name` is its run's folder, so a re-run writes exactly where the release holds it.

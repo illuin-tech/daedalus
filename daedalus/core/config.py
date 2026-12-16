@@ -55,7 +55,7 @@ class RetrieverConfig:
 
 @dataclass
 class InjectionConfig:
-    """What happens to a retrieved note after its turn (paper Table 10):
+    """What happens to a retrieved note after its turn (paper Table 11):
     transient | cumulative_dedup | cumulative_no_replacement | cumulative_verbatim."""
 
     policy: str = "cumulative_dedup"
@@ -115,6 +115,17 @@ class GenerationConfig:
     stage: str = "daedalus"
     # Whose seeded worlds the explorer plays in (their instructions and labels are unused).
     sandbox_dataset: str = "train"
+    # AppWorld only: every session (and the survey) plays in the FIRST world of
+    # `sandbox_dataset` instead of rotating through all of them. On `train` that is
+    # 82e2fac_1, the world PREPING builds in, which seeds no task-specific records.
+    use_single_env_state: bool = False
+    # With `use_single_env_state`, the world to pin instead of the first one (an id from
+    # `sandbox_dataset`, e.g. "229360a_1"). Empty means the first world.
+    single_env_state_id: str = ""
+    # AppWorld only: hide the sandbox world's own benchmark task, which
+    # `apis.supervisor.show_active_task` would otherwise return. The explorer and the
+    # survey find no active task; the solver finds the generated task it is solving.
+    hide_active_task: bool = False
     explorer_model: str = "gpt-5.4"
     explorer_reasoning_effort: str = "high"
     explorer_max_turns: int = 40  # ceiling, not a target
@@ -144,10 +155,6 @@ class GenerationConfig:
     # into guidelines every later explorer prompt carries. False disables it.
     explorer_guidelines: bool = True
     max_refinements: int = 5  # Nr
-    # Drop a task whose tool-path novelty against the accepted tasks is below this.
-    # -1 disables the filter, which is not part of the method. The 90-session AppWorld
-    # run used 0.05 (paper, Appendix E).
-    min_novelty: float = -1.0
     # AppWorld: apps held out entirely (absent from the catalog, pruned from every listing,
     # refused on the channel — benchmarks/appworld/hidden_apps.py), e.g. ["gmail", "amazon"].
     excluded_apps: list[str] = field(default_factory=list)
@@ -406,8 +413,7 @@ def config_from_snapshot(data: dict[str, Any]) -> ExperimentConfig:
     """Build a config from a run's `config.yaml` snapshot, dropping keys this schema no
     longer has.
 
-    Snapshots of the paper's runs predate the release schema; the knobs removed since held
-    the value the code now hard-wires, so dropping them preserves what the run did.
+    The original snapshot remains the record of settings used for that run.
     """
     known = {f.name: f for f in dataclasses.fields(ExperimentConfig)}
     nested = {"retriever": RetrieverConfig, "injection": InjectionConfig}
@@ -699,10 +705,17 @@ def _guard_foreign_run(cfg: ExperimentConfig, base: Path) -> None:
 # runs that many MORE sessions.
 _FINGERPRINT_EXCLUDED_KEYS = {"generation": ("num_sessions",)}
 
+# Fields added after the v5 schema, hashed only when set away from their default, so every
+# folder fingerprinted before they existed still matches its own config.
+_FINGERPRINT_OMITTED_AT_DEFAULT = {
+    "generation": {"use_single_env_state": False, "single_env_state_id": "",
+                   "hide_active_task": False},
+}
+
 # Bumped whenever the hash material changes (a block or field added or removed), so a
 # folder fingerprinted by an older definition is passed through rather than refused.
 # v5: the public-release schema.
-_FINGERPRINT_VERSION = 5
+_FINGERPRINT_VERSION = 6
 
 _FINGERPRINT_BLOCKS = (
     "agent",
@@ -728,6 +741,10 @@ def config_fingerprint(cfg: ExperimentConfig) -> str:
         dropped = _FINGERPRINT_EXCLUDED_KEYS.get(block)
         if dropped and isinstance(value, dict):
             value = {k: v for k, v in value.items() if k not in dropped}
+        defaults = _FINGERPRINT_OMITTED_AT_DEFAULT.get(block)
+        if defaults and isinstance(value, dict):
+            value = {k: v for k, v in value.items()
+                     if not (k in defaults and v == defaults[k])}
         material[block] = value
     canonical = json.dumps(material, sort_keys=True, default=str)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16]

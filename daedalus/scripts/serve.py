@@ -11,7 +11,7 @@ Four tabs, each a sortable, filterable run table that drills down:
   `outputs/baselines/<method>/inference/`): success rate ± SE, pass^k / pass@k, cost; then
   the task × repeat grid; then the turn-by-turn trace with the memories retrieved each turn.
 * **DAEDALUS-curated** (accumulation) — per-task attempt timelines and the memory diff after each attempt.
-* **DAEDALUS** (generation) — self-play sessions: outcome mix, refinements, guidelines, novelty,
+* **DAEDALUS** (generation) — self-play sessions: outcome mix, refinements, guidelines,
   coverage tags, banked tasks, and each session's explorer transcript and solver retries.
 * **Test sets** — models evaluated on a generated test set (`outputs/evaluation-proxy/`), down to each judge verdict.
 
@@ -507,8 +507,7 @@ def _session_compact(rec: dict, stem: str) -> dict[str, Any]:
     tr = expl.get("transcript") or []
     attempts = (rec.get("accumulation_summary") or {}).get("attempts") or []
     traj = rec.get("trajectory") or []  # every spec the session classified, in order
-    # difficulty refinements, plus near-duplicate revisions recorded by some runs
-    refines = (rec.get("refinements") or []) + (rec.get("novelty_refinements") or [])
+    refines = rec.get("refinements") or []
     initial_turns = expl.get("num_turns") or len(tr)
     return {
         "idx": rec.get("session_index"),
@@ -520,7 +519,6 @@ def _session_compact(rec: dict, stem: str) -> dict[str, Any]:
         "too_easy_specs": sum(1 for e in traj if e.get("result") == "too_easy"),
         "too_hard_specs": sum(1 for e in traj if e.get("result") == "too_hard"),
         "n_refine": len(refines),
-        "novelty": rec.get("novelty"),
         "guidelines_after": len(rec.get("guidelines_after") or []),
         "n_failures": sum(1 for a in attempts if a.get("outcome") == "failure"),
     }
@@ -566,7 +564,7 @@ def _tag_gap(rows: list[dict[str, Any]]) -> float | None:
 
 def _gen_yield(oc: Counter, n: int) -> float | None:
     """Banked share of the sessions that produced a novel task."""
-    reached = n - oc.get("near_duplicate", 0) - oc.get("no_task", 0) - oc.get("excluded_app", 0)
+    reached = n - oc.get("no_task", 0) - oc.get("excluded_app", 0)
     return oc.get("banked", 0) / reached if reached else None
 
 
@@ -590,7 +588,6 @@ def collect_generation_run(d: Path, setup: str = DEFAULT_SETUP) -> dict[str, Any
         "bad_difficulty": oc.get("too_easy", 0) + oc.get("too_hard", 0),
         "too_easy": sum(c["too_easy_specs"] for c in sessions),
         "too_hard": sum(c["too_hard_specs"] for c in sessions),
-        "near_dup": oc.get("near_duplicate", 0),
         "yield": _gen_yield(oc, len(sessions)),
         "guidelines": len(bank.get("guidelines") or []),
         "heuristics": summary.get("num_heuristics") or _pool_size(d),
@@ -624,7 +621,6 @@ def _generation_run_detail(d: Path, setup: str) -> dict[str, Any] | None:
         "timestamp": meta.get("timestamp", ""),
         "num_explorers": gen.get("num_explorers"),
         "max_refinements": gen.get("max_refinements"),
-        "min_novelty": gen.get("min_novelty"),
         "num_success_to_continue": acc.get("num_success_to_continue"),
         "max_failures": acc.get("max_failures"),
         "sessions": sessions,
@@ -645,7 +641,6 @@ def _generation_run_detail(d: Path, setup: str) -> dict[str, Any] | None:
                     "task": t.get("task") or "",
                     "tags": t.get("tags") or [],
                     "path": t.get("path") or [],
-                    "novelty": t.get("novelty"),
                     "n_refine": t.get("refinements") or 0,  # the bank stores a count
                 }
                 for i, t in enumerate(banked_tasks)
@@ -979,7 +974,7 @@ function runLabel(setup,name){ return (setup&&setup!=='daedalus')?setup+' / '+na
 
 // outcome colors (generation / accumulation)
 const OC={banked:'var(--ok)',too_easy:'var(--amber)',too_hard:'var(--bad)',
-  near_duplicate:'var(--muted)',no_task:'var(--purple)',invalid_spec:'var(--purple)',
+  no_task:'var(--purple)',invalid_spec:'var(--purple)',
   excluded_app:'var(--muted)',success:'var(--ok)',failure:'var(--bad)'};
 const ocColor=r=>OC[r]||'var(--teal)';
 
@@ -999,8 +994,7 @@ function bankedTasks(rows){ if(!rows.length) return '<div class="nodiff">— non
   return rows.map(t=>{
     const tags=(t.tags||[]).map(g=>`<span class="chip">${esc(g)}</span>`).join('');
     const path=(t.path||[]).join(' → ');
-    const meta=[t.novelty!=null?`novelty ${n3(t.novelty)}`:'', t.n_refine?`${t.n_refine} refine`:'']
-      .filter(Boolean).join(' · ');
+    const meta=t.n_refine?`${t.n_refine} refine`:'';
     return `<div class="tr"><div class="attempt-h">#${t.i}${meta?` · <span class="muted">${esc(meta)}</span>`:''}</div>`
       +`<div class="reason">${esc(t.task)}</div>`
       +(tags?`<div class="chips">${tags}</div>`:'')
@@ -1036,7 +1030,7 @@ const C=DARK
      muted:'#9aa0aa',fg:'#e7e7e7',grid:'#262a31'}
   : {accent:'#2563eb',ok:'#16a34a',bad:'#dc2626',amber:'#d97706',purple:'#7c3aed',teal:'#0d9488',
      muted:'#6b7280',fg:'#141414',grid:'#e5e7eb'};
-const OCH={banked:C.ok,too_easy:C.amber,too_hard:C.bad,near_duplicate:C.muted,no_task:C.purple,
+const OCH={banked:C.ok,too_easy:C.amber,too_hard:C.bad,no_task:C.purple,
   invalid_spec:C.purple,excluded_app:C.muted,success:C.ok,failure:C.bad};
 const ocColorH=r=>OCH[r]||C.teal;
 
@@ -1114,8 +1108,8 @@ function figFloatHist(values,color,bins=10){ values=values.filter(v=>v!=null);
       hovertemplate:'[%{x}, +0.1): %{y}<extra></extra>'}],
     layout:{bargap:0.04, xaxis:{title:{text:'partial success',font:{size:10}}}} })); }
 
-// multi-series lines over x — series:[{y,name,color,axis:'r'?,dash?}], thresholds:[{v,label}]
-function figLines(x,series,{thresholds, y1title,y2title}={}){
+// multi-series lines over x — series:[{y,name,color,axis:'r'?,dash?}]
+function figLines(x,series,{y1title,y2title}={}){
   if(!x.length) return noData;
   const hasR=series.some(s=>s.axis==='r');
   const data=series.map(s=>({ x, y:s.y, name:s.name, type:'scatter', mode:'lines+markers',
@@ -1127,10 +1121,6 @@ function figLines(x,series,{thresholds, y1title,y2title}={}){
   if(y1title) layout.yaxis={title:{text:y1title,font:{size:10}}};
   if(hasR) layout.yaxis2={overlaying:'y',side:'right',showgrid:false,color:C.muted,
     title:{text:y2title||'',font:{size:10}}};
-  layout.shapes=(thresholds||[]).map(t=>({type:'line',xref:'paper',x0:0,x1:1,y0:t.v,y1:t.v,
-    line:{color:C.amber,width:1,dash:'dash'}}));
-  layout.annotations=(thresholds||[]).map(t=>({xref:'paper',x:1,y:t.v,text:t.label,showarrow:false,
-    font:{color:C.amber,size:9},xanchor:'right',yanchor:'bottom'}));
   return plot(()=>({data,layout})); }
 
 // outcome timeline — one colored square per session along the real session index
@@ -1458,7 +1448,7 @@ const GEN_COLS=[{k:'setup',h:'setup'},{k:'name',h:'run'},{k:'benchmark',h:'bench
   {k:'model',h:'model'},{k:'sessions',h:'sessions',kind:'int'},{k:'banked',h:'banked',kind:'int'},
   {k:'bad_difficulty',h:'bad difficulty',kind:'int'},
   {k:'too_easy',h:'Σ too easy',kind:'int'},{k:'too_hard',h:'Σ too hard',kind:'int'},
-  {k:'near_dup',h:'near dup',kind:'int'},{k:'errored',h:'errored',kind:'int'},{k:'yield',h:'yield',kind:'pct0'},
+  {k:'errored',h:'errored',kind:'int'},{k:'yield',h:'yield',kind:'pct0'},
   {k:'coverage_tags',h:'tags',kind:'int'},{k:'tag_gap',h:'tag gap',kind:'pct0'},
   {k:'guidelines',h:'guidelines',kind:'int'},{k:'heuristics',h:'heuristics',kind:'int'},
   {k:'cost_per_run_usd',h:COST_H,kind:'cost'},
@@ -1480,7 +1470,7 @@ async function showGenRun(setup,name){ VIEW={load:()=>showGenRun(setup,name)}; l
   let h=chips([{k:'setup',v:d.setup},{k:'benchmark',v:d.benchmark},{k:'domain',v:d.domain},
     {k:'model',v:d.model},
     {k:'explorers',v:d.num_explorers},{k:'max refine',v:d.max_refinements},
-    {k:'min novelty',v:d.min_novelty},{k:'streak',v:d.num_success_to_continue},
+    {k:'streak',v:d.num_success_to_continue},
     {k:'max failures',v:d.max_failures},
     {k:'errored',v:d.n_errors||null},{k:'when',v:when(d.timestamp)}]);
   h+=tiles([{label:'sessions',value:S2.length},{label:'banked',value:(d.outcomes||{}).banked||0},
@@ -1499,8 +1489,6 @@ async function showGenRun(setup,name){ VIEW={load:()=>showGenRun(setup,name)}; l
       {name:'explore turns (all calls)', y:S2.map(s=>s.explorer_turns), color:C.accent},
       {name:'initial exploration', y:S2.map(s=>s.explorer_turns_initial), color:C.teal},
       {name:'wasted (leading)', y:S2.map(s=>s.wasted), color:C.amber}])),
-    card('novelty of tasks over time', figLines(X,[{name:'novelty', y:S2.map(s=>s.novelty), color:C.accent}],
-      {thresholds:d.min_novelty!=null?[{v:d.min_novelty,label:'min_novelty'}]:[]})),
     card('solver failures before banking (banked tasks)',
       figIntHist(S2.filter(s=>s.result==='banked').map(s=>s.n_failures), C.bad)),
     card('banked-task solution length (calls)', figIntHist(d.bank.path_lens, C.teal, 12)),
@@ -1514,7 +1502,7 @@ async function showGenRun(setup,name){ VIEW={load:()=>showGenRun(setup,name)}; l
     {k:'result',h:'result',cell:s=>`<span class="badge" style="border-color:${ocColor(s.result)};color:${ocColor(s.result)}">${esc(s.result)}</span>`},
     {k:'explorer_turns',h:'explore turns',kind:'int'},
     {k:'explorer_turns_initial',h:'initial',kind:'int'},{k:'wasted',h:'wasted',kind:'int'},
-    {k:'n_refine',h:'refines',kind:'int'},{k:'novelty',h:'novelty',kind:'num3'},
+    {k:'n_refine',h:'refines',kind:'int'},
     {k:'guidelines_after',h:'guidelines',kind:'int'},
     {k:'n_failures',h:'solver fails',kind:'int'}];
   const tbl=buildTable(tcols,S2,s=>showGenSession(setup,name,s.file));
@@ -1525,10 +1513,9 @@ async function showGenSession(setup,name,file){ VIEW={load:()=>showGenSession(se
   const s=await api('/api/generation/session?'+runQ(setup,name)+'&session='+encodeURIComponent(file));
   if(!s){ setApp('<div class="empty">not found</div>'); return; }
   setCrumbs([{label:'generation',go:showGenList},{label:runLabel(setup,name),go:()=>showGenRun(setup,name)},{label:'session '+(s.session_index!=null?s.session_index:file)}]);
-  const allRefs=(s.refinements||[]).map(r=>({...r,kind:'difficulty'}))
-    .concat((s.novelty_refinements||[]).map(r=>({...r,kind:'near-duplicate'})));
+  const allRefs=s.refinements||[];
   let h=chips([{k:'session',v:s.session_index},{k:'result',v:s.result},{k:'sandbox',v:s.sandbox_id},
-    {k:'novelty',v:s.novelty!=null?n3(s.novelty):''},{k:'refinements',v:allRefs.length}]);
+    {k:'refinements',v:allRefs.length}]);
   const pp=s.predicted_path||[];
   if(pp.length) h+=section('predicted path','<div class="chips">'+pp.map(t=>`<span class="chip">${esc(t)}</span>`).join('')+'</div>');
   // e.task is the request text; some runs stored a spec object whose `purpose` stands in for it
@@ -1539,7 +1526,7 @@ async function showGenSession(setup,name,file){ VIEW={load:()=>showGenSession(se
   const expl=s.explorer||{};
   const tr=(expl.transcript||[]).map(transcriptEntry).join('');
   h+=section('explorer transcript ('+(expl.num_turns||0)+' turns)',tr?`<details open><summary>${(expl.transcript||[]).length} entries</summary>${tr}</details>`:'<div class="nodiff">none</div>');
-  const refs=allRefs.map((r,i)=>`<div class="refine"><div class="attempt-h">refinement ${i+1} · ${r.kind} · ${r.num_turns||0} turns</div>`
+  const refs=allRefs.map((r,i)=>`<div class="refine"><div class="attempt-h">refinement ${i+1} · ${r.num_turns||0} turns</div>`
     +(r.refinement?`<div class="reason">${esc(typeof r.refinement==='string'?r.refinement:JSON.stringify(r.refinement))}</div>`:'')
     +((r.artifact&&r.artifact.purpose)?`<div class="muted">→ ${esc(r.artifact.purpose)}</div>`:'')+'</div>').join('');
   if(refs) h+=section('refinements',refs);

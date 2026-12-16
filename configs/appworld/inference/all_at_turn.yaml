@@ -1,4 +1,4 @@
-# Paper: Table 6 / Table 10 ALL@TURN.
+# Paper: Table 6 / Table 11 ALL@TURN.
 # Output: outputs/inference/appworld/memory-use/all-at-turn/
 benchmark: appworld
 experiment_name: all-at-turn

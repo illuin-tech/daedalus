@@ -9,7 +9,7 @@ builds no retriever. The retrievers below are the alternatives it is compared ag
     dense_remote     the same scoring against a served embeddings endpoint
     all_every_turn   the whole bank re-injected every turn (ALL@TURN)
 
-`InjectionTracker` decides what happens to a retrieved note after its turn (Table 10), and
+`InjectionTracker` decides what happens to a retrieved note after its turn (Table 11), and
 `WithoutReplacementRetriever` implements the `cumulative_no_replacement` policy.
 """
 
@@ -99,7 +99,7 @@ class Retriever(ABC):
 
 
 # ---------------------------------------------------------------------------
-# Injection policies (Table 10): what happens to a note after its turn
+# Injection policies (Table 11): what happens to a note after its turn
 # ---------------------------------------------------------------------------
 TRANSIENT = "transient"  # shown for its turn only, never kept
 CUMULATIVE_DEDUP = "cumulative_dedup"  # kept in the history, deduplicated by text

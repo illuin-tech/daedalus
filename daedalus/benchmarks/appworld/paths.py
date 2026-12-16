@@ -1,7 +1,6 @@
 """AppWorld tool-call paths (`app.tool` sequences) from code and generated plans.
 
-Used to ground an explorer's spec (its expected path must have been executed) and as
-the path the novelty score (`core/generation/novelty.py`) compares.
+Used to check that the explorer executed its proposed solution.
 """
 
 from __future__ import annotations

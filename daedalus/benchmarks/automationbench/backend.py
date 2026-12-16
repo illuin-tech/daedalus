@@ -1,7 +1,7 @@
 """AutomationBench generation backend — judge-graded self-play.
 
 The pipeline owns the benchmark-neutral machinery (worker pool, bank, session flow,
-novelty, too_easy/too_hard classification, refinement loop, guideline updates). This
+too_easy/too_hard classification, refinement loop, guideline updates). This
 backend supplies the AutomationBench seam: a context is one of the benchmark's own task
 worlds, the explorer designs a task inside a throwaway copy of it and proves the task by
 executing a solution, and the generated task is then attempted by the solver under the
@@ -192,7 +192,6 @@ class AutomationBenchGenerationBackend(GenerationBackend):
         ctx: str,
         spec: dict[str, Any],
         path: list[str],
-        novelty: float,
         refinements: int,
     ) -> dict[str, Any]:
         return {
@@ -202,7 +201,6 @@ class AutomationBenchGenerationBackend(GenerationBackend):
             "tags": spec.get("tags") or [],
             "path": path,
             "sandbox_id": ctx,
-            "novelty": novelty,
             "refinements": refinements,
         }
 

@@ -1,4 +1,4 @@
-# Paper: Table 9 R2R.
+# Paper: Table 10 R2R.
 # Output: outputs/inference/appworld/memory-use/bm25_k5_r2r/
 benchmark: appworld
 experiment_name: bm25_k5_r2r
