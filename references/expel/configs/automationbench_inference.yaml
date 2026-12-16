@@ -1,7 +1,7 @@
 # Paper: Table 1, expel (automationbench).
-# Output: outputs/baselines/expel/inference/automationbench/
+# Output: outputs/baselines/expel/inference/automationbench_l4/
 benchmark: automationbench
-experiment_name: automationbench
+experiment_name: automationbench_l4
 agent:
   model: gpt-5.6-luna
   reasoning_effort: medium
@@ -13,4 +13,4 @@ run:
   parallel: 6
 kind: inference
 expel:
-  insights_path: outputs/baselines/expel/memory/automationbench/pool.json
+  insights_path: outputs/baselines/expel/memory/automationbench_l4/pool.json

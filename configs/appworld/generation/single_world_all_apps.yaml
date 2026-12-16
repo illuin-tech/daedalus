@@ -1,0 +1,14 @@
+# Paper Table 9, single world with all apps. Five explorers share world 82e2fac_1.
+# The survey file is the run's own copy, shipped as coverage_tags.txt in its output folder.
+# Output: outputs/daedalus/appworld_single-world_all-apps/
+benchmark: appworld
+experiment_name: appworld_single-world_all-apps
+appworld:
+  dataset: train
+accumulation:
+  extraction_reasoning_effort: high
+generation:
+  use_single_env_state: true
+  hide_active_task: true
+  num_explorers: 5
+  coverage_tags_path: outputs/daedalus/appworld_single-world_all-apps/coverage_tags.txt

@@ -70,7 +70,7 @@ class GenerationBackend(ABC):
 
     @abstractmethod
     def spec_path(self, spec: dict[str, Any]) -> list[str]:
-        """Ordered tool tokens of the spec's intended solution (novelty)."""
+        """Ordered tool tokens of the spec's intended solution."""
 
     def heuristic_admissible(
         self, text: str, cfg: ExperimentConfig
@@ -143,7 +143,6 @@ class GenerationBackend(ABC):
         ctx: str,
         spec: dict[str, Any],
         path: list[str],
-        novelty: float,
         refinements: int,
     ) -> dict[str, Any]:
         """The bank entry for a banked task. Must include "task" (text) and

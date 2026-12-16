@@ -1,4 +1,4 @@
-# Paper: Figure 7; Tables 6, 9 BM25 / PRE-GEN.
+# Paper: Figure 7; Tables 6, 10 BM25 / PRE-GEN.
 # Output: outputs/inference/appworld/memory-use/bm25_k5/
 benchmark: appworld
 experiment_name: bm25_k5

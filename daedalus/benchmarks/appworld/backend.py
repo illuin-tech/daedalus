@@ -22,7 +22,20 @@ class AppWorldGenerationBackend(GenerationBackend):
     def session_contexts(self, cfg: ExperimentConfig) -> list[str]:
         from appworld.task import load_task_ids
 
-        return load_task_ids(cfg.generation.sandbox_dataset)
+        ids = load_task_ids(cfg.generation.sandbox_dataset)
+        # One world for every session; the survey (`survey_contexts`, first context)
+        # follows, so it maps the same world.
+        world = cfg.generation.single_env_state_id
+        if world and not cfg.generation.use_single_env_state:
+            raise ValueError("generation.single_env_state_id needs generation.use_single_env_state: true")
+        if cfg.generation.use_single_env_state:
+            if not world:
+                return ids[:1]
+            if world not in ids:
+                raise ValueError(f"generation.single_env_state_id {world!r} is not a "
+                                 f"{cfg.generation.sandbox_dataset!r} world")
+            return [world]
+        return ids
 
     def make_explorer(self, cfg: ExperimentConfig, accounting: Any = None) -> Any:
         from daedalus.benchmarks.appworld.explorer import ExplorerAgent
@@ -96,7 +109,6 @@ class AppWorldGenerationBackend(GenerationBackend):
         ctx: str,
         spec: dict[str, Any],
         path: list[str],
-        novelty: float,
         refinements: int,
     ) -> dict[str, Any]:
         return {
@@ -105,6 +117,5 @@ class AppWorldGenerationBackend(GenerationBackend):
             "path": path,
             "success_conditions": spec.get("success_conditions"),
             "sandbox_id": ctx,
-            "novelty": novelty,
             "refinements": refinements,
         }

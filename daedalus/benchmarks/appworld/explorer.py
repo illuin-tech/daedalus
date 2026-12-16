@@ -17,6 +17,7 @@ from typing import Any
 
 from appworld import AppWorld
 
+from daedalus.benchmarks.appworld.active_task import set_active_task
 from daedalus.benchmarks.appworld.agent import _appworld_safe_name, parse_thought_and_code
 from daedalus.benchmarks.appworld.direct_explore import app_catalog, explore_directly
 from daedalus.benchmarks.appworld.hidden_apps import HiddenApps
@@ -350,10 +351,16 @@ class ExplorerAgent:
         transcript.append({"turn": max_turns + 1, "kind": "forced_goal", "content": content})
         return coverage.CoverageGoal.from_text(content), transcript
 
+    def _hide_active_task(self) -> None:
+        """Keep the borrowed world's benchmark task out of `show_active_task`."""
+        if self.gen.hide_active_task:
+            set_active_task(None)
+
     def survey_coverage(self, sandbox_task_id: str) -> tuple[coverage.CoverageGoal, list[dict]]:
         """One-time survey of a borrowed world → the run's coverage goal + tag vocabulary."""
         exp_name = _appworld_safe_name(f"{self.cfg.appworld.experiment_name}_survey")
         with AppWorld(task_id=sandbox_task_id, experiment_name=exp_name) as world:
+            self._hide_active_task()
             messages = [
                 {"role": "system", "content": self._survey_system_prompt(world)},
                 {"role": "user", "content": (
@@ -379,12 +386,13 @@ class ExplorerAgent:
         """Play one session in `sandbox_task_id`'s world.
 
         Returns (artifact_or_None, session_log). `prior_tasks` are the banked-task
-        descriptions in T (novelty steering); `guidelines` is the distilled explorer
+        descriptions in T; `guidelines` is the distilled explorer
         memory (the only difficulty signal shown to the explorer); `coverage_goal` /
         `coverage_tally` are the survey's spread plan and the live per-tag tally.
         """
         exp_name = _appworld_safe_name(f"{self.cfg.appworld.experiment_name}_explore")
         with AppWorld(task_id=sandbox_task_id, experiment_name=exp_name) as world:
+            self._hide_active_task()
             messages = self._kickoff_messages(
                 world, prior_tasks, guidelines, coverage_goal, coverage_tally
             )
@@ -401,6 +409,7 @@ class ExplorerAgent:
 
         exp_name = _appworld_safe_name(f"{self.cfg.appworld.experiment_name}_direct_explore")
         with AppWorld(task_id=sandbox_task_id, experiment_name=exp_name) as world:
+            self._hide_active_task()
             system = render_prompt(
                 "naive_explorer",
                 Path(__file__).parent / "prompts",
@@ -429,6 +438,7 @@ class ExplorerAgent:
         direction = {"too_easy": "harder", "too_hard": "easier"}.get(difficulty, "different")
         exp_name = _appworld_safe_name(f"{self.cfg.appworld.experiment_name}_explore")
         with AppWorld(task_id=sandbox_task_id, experiment_name=exp_name) as world:
+            self._hide_active_task()
             system = self._render_explorer_system(
                 world, prior_tasks, guidelines, coverage_goal, coverage_tally
             )

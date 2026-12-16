@@ -15,13 +15,32 @@ import os
 from pathlib import Path
 
 
+def _parse_value(value: str) -> str:
+    """The value of `KEY=<value>`, as python-dotenv reads it.
+
+    A quoted value ends at its closing quote, so anything after it (`"sk-…" # mine`) is
+    dropped; an unquoted value ends at an inline ` #` comment. Without this, the quote and
+    the comment were sent as part of the API key and the provider answered 401.
+    """
+    if value[:1] in ("'", '"'):
+        end = value.find(value[0], 1)
+        if end != -1:
+            return value[1:end]
+        return value
+    for marker in (" #", "\t#"):
+        if marker in value:
+            value = value.split(marker, 1)[0]
+    return value.strip()
+
+
 def load_dotenv(path: str | Path | None = None) -> Path | None:
     """Load KEY=VALUE lines from a `.env` into os.environ (without overriding existing
     vars). With no path, uses the first `.env` found in the cwd or an ancestor. Returns
     the file that was loaded, or None if none was found.
 
-    Supports `export KEY=VALUE`, `#` comments, blank lines, and single/double-quoted
-    values. Not a full dotenv parser (no interpolation) — enough for provider config.
+    Supports `export KEY=VALUE`, `#` comments (whole-line and inline), blank lines, and
+    single/double-quoted values. Not a full dotenv parser (no interpolation, no multi-line
+    values) — enough for provider config.
     """
     if path is None:
         for base in [Path.cwd(), *Path.cwd().parents]:
@@ -45,9 +64,7 @@ def load_dotenv(path: str | Path | None = None) -> Path | None:
         if not sep:
             continue
         key = key.strip()
-        value = value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-            value = value[1:-1]
+        value = _parse_value(value.strip())
         if key and key not in os.environ:  # never override an explicit shell export
             os.environ[key] = value
     return path

@@ -6,6 +6,11 @@ folders that hold its artifacts. Outputs are distributed as the Hugging Face dat
 `appworld.zip` (see the README). It holds only the runs listed here. Paths are relative to the root. Values
 are the paper's (MSR / pass^5 unless stated).
 
+Table 1 builds three memory banks per method and benchmark. The rows below list bank 1. Banks
+2 and 3 are the same folders with the suffix `_bank2` and `_bank3`: they re-run the bank 1
+config with that suffix on `experiment_name` (ExpeL also sets `expel.seed` to 43 and 44, which
+shuffles its success batches). The other tables use bank 1 unless stated.
+
 Folders use the paper's terms: `daedalus/` (DAEDALUS banks), `daedalus-curated/`
 (DAEDALUS-curated banks), `baselines/<method>/{memory,inference}/<benchmark>`,
 `environment-survey/` (the Surveyor), `evaluation-proxy/` (generated tasks as a test set,
@@ -20,51 +25,51 @@ checked against the run snapshots (see the notes below).
 
 ## Table 1 — AppWorld (test_normal)
 
-MSR / pass^5 over five inference runs. Memory is built once (first output), then evaluated (second).
+MSR / pass^5 averaged over the three banks, each evaluated with five inference runs. Memory is built once (first output), then evaluated (second).
 
 | item | paper | configs | outputs |
 | --- | --- | --- | --- |
 | No-memory baseline | 44.3 / 14.9 | [`appworld/inference/baseline.yaml`](configs/appworld/inference/baseline.yaml) | `outputs/inference/appworld/main-results/no-memory` |
-| AutoGuide | 44.0 / 17.9 | [`references/autoguide/configs/appworld_accumulation.yaml`](references/autoguide/configs/appworld_accumulation.yaml)<br>[`references/autoguide/configs/appworld_inference.yaml`](references/autoguide/configs/appworld_inference.yaml) | `outputs/baselines/autoguide/memory/appworld`<br>`outputs/baselines/autoguide/inference/appworld` |
-| ReasoningBank | 48.0 / 19.6 | [`references/reasoningbank/configs/appworld_accumulation.yaml`](references/reasoningbank/configs/appworld_accumulation.yaml)<br>[`references/reasoningbank/configs/appworld_inference.yaml`](references/reasoningbank/configs/appworld_inference.yaml) | `outputs/baselines/reasoningbank/memory/appworld`<br>`outputs/baselines/reasoningbank/inference/appworld` |
-| ERL | 58.6 / 29.2 | [`references/erl/configs/appworld_accumulation.yaml`](references/erl/configs/appworld_accumulation.yaml)<br>[`references/erl/configs/appworld_inference.yaml`](references/erl/configs/appworld_inference.yaml) | `outputs/baselines/erl/memory/appworld`<br>`outputs/baselines/erl/inference/appworld` |
-| ExpeL | 59.0 / 33.3 | [`references/expel/configs/appworld_accumulation.yaml`](references/expel/configs/appworld_accumulation.yaml)<br>[`references/expel/configs/appworld_inference.yaml`](references/expel/configs/appworld_inference.yaml) | `outputs/baselines/expel/memory/appworld`<br>`outputs/baselines/expel/inference/appworld` |
-| ACE | 60.5 / 41.1 | [`references/ace/configs/appworld_accumulation.yaml`](references/ace/configs/appworld_accumulation.yaml)<br>[`references/ace/configs/appworld_inference.yaml`](references/ace/configs/appworld_inference.yaml) | `outputs/baselines/ace/memory/appworld`<br>`outputs/baselines/ace/inference/appworld` |
-| DAEDALUS-curated | 60.8 / 36.3 | [`appworld/accumulation/curated.yaml`](configs/appworld/accumulation/curated.yaml)<br>[`appworld/inference/curated.yaml`](configs/appworld/inference/curated.yaml) | `outputs/daedalus-curated/appworld`<br>`outputs/inference/appworld/main-results/daedalus-curated` |
-| PREPING | 56.0 / 25.6 | [`appworld/inference/preping.yaml`](configs/appworld/inference/preping.yaml) | playbook `outputs/baselines/preping/memory/appworld/`<br>`outputs/inference/appworld/main-results/preping` |
-| DAEDALUS | 60.2 / 32.1 | [`appworld/generation/daedalus.yaml`](configs/appworld/generation/daedalus.yaml)<br>[`appworld/inference/daedalus.yaml`](configs/appworld/inference/daedalus.yaml) | `outputs/daedalus/appworld`<br>`outputs/inference/appworld/main-results/daedalus` |
+| AutoGuide | 43.1 / 14.5 | [`references/autoguide/configs/appworld_accumulation.yaml`](references/autoguide/configs/appworld_accumulation.yaml)<br>[`references/autoguide/configs/appworld_inference.yaml`](references/autoguide/configs/appworld_inference.yaml) | `outputs/baselines/autoguide/memory/appworld`<br>`outputs/baselines/autoguide/inference/appworld` |
+| ReasoningBank | 47.3 / 18.4 | [`references/reasoningbank/configs/appworld_accumulation.yaml`](references/reasoningbank/configs/appworld_accumulation.yaml)<br>[`references/reasoningbank/configs/appworld_inference.yaml`](references/reasoningbank/configs/appworld_inference.yaml) | `outputs/baselines/reasoningbank/memory/appworld`<br>`outputs/baselines/reasoningbank/inference/appworld` |
+| ERL | 55.5 / 26.0 | [`references/erl/configs/appworld_accumulation.yaml`](references/erl/configs/appworld_accumulation.yaml)<br>[`references/erl/configs/appworld_inference.yaml`](references/erl/configs/appworld_inference.yaml) | `outputs/baselines/erl/memory/appworld`<br>`outputs/baselines/erl/inference/appworld` |
+| ExpeL | 57.3 / 33.1 | [`references/expel/configs/appworld_accumulation.yaml`](references/expel/configs/appworld_accumulation.yaml)<br>[`references/expel/configs/appworld_inference.yaml`](references/expel/configs/appworld_inference.yaml) | `outputs/baselines/expel/memory/appworld_l4`<br>`outputs/baselines/expel/inference/appworld_l4` |
+| ACE | 61.3 / 38.7 | [`references/ace/configs/appworld_accumulation.yaml`](references/ace/configs/appworld_accumulation.yaml)<br>[`references/ace/configs/appworld_inference.yaml`](references/ace/configs/appworld_inference.yaml) | `outputs/baselines/ace/memory/appworld`<br>`outputs/baselines/ace/inference/appworld` |
+| DAEDALUS-curated | 61.7 / 37.9 | [`appworld/accumulation/curated.yaml`](configs/appworld/accumulation/curated.yaml)<br>[`appworld/inference/curated.yaml`](configs/appworld/inference/curated.yaml) | `outputs/daedalus-curated/appworld`<br>`outputs/inference/appworld/main-results/daedalus-curated` |
+| PREPING | 47.1 / 14.7 | [`appworld/inference/preping.yaml`](configs/appworld/inference/preping.yaml) | playbook `outputs/baselines/preping/memory/appworld/`<br>`outputs/inference/appworld/main-results/preping` |
+| DAEDALUS | 56.8 / 26.4 | [`appworld/generation/daedalus.yaml`](configs/appworld/generation/daedalus.yaml)<br>[`appworld/inference/daedalus.yaml`](configs/appworld/inference/daedalus.yaml) | `outputs/daedalus/appworld`<br>`outputs/inference/appworld/main-results/daedalus` |
 
 ## Table 1 — τ²-bench (retail)
 
-MSR / pass^5 over five inference runs. Memory is built once (first output), then evaluated (second).
+MSR / pass^5 averaged over the three banks, each evaluated with five inference runs. Memory is built once (first output), then evaluated (second).
 
 | item | paper | configs | outputs |
 | --- | --- | --- | --- |
 | No-memory baseline | 57.5 / 22.5 | [`tau2/inference/baseline.yaml`](configs/tau2/inference/baseline.yaml) | `outputs/inference/tau2/main-results/no-memory` |
-| AutoGuide | 61.5 / 27.5 | [`references/autoguide/configs/tau2_accumulation.yaml`](references/autoguide/configs/tau2_accumulation.yaml)<br>[`references/autoguide/configs/tau2_inference.yaml`](references/autoguide/configs/tau2_inference.yaml) | `outputs/baselines/autoguide/memory/tau2`<br>`outputs/baselines/autoguide/inference/tau2` |
-| ReasoningBank | 64.0 / 32.5 | [`references/reasoningbank/configs/tau2_accumulation.yaml`](references/reasoningbank/configs/tau2_accumulation.yaml)<br>[`references/reasoningbank/configs/tau2_inference.yaml`](references/reasoningbank/configs/tau2_inference.yaml) | `outputs/baselines/reasoningbank/memory/tau2`<br>`outputs/baselines/reasoningbank/inference/tau2` |
-| ERL | 64.0 / 30.0 | [`references/erl/configs/tau2_accumulation.yaml`](references/erl/configs/tau2_accumulation.yaml)<br>[`references/erl/configs/tau2_inference.yaml`](references/erl/configs/tau2_inference.yaml) | `outputs/baselines/erl/memory/tau2`<br>`outputs/baselines/erl/inference/tau2` |
-| ExpeL | 67.0 / 37.5 | [`references/expel/configs/tau2_accumulation.yaml`](references/expel/configs/tau2_accumulation.yaml)<br>[`references/expel/configs/tau2_inference.yaml`](references/expel/configs/tau2_inference.yaml) | `outputs/baselines/expel/memory/tau2`<br>`outputs/baselines/expel/inference/tau2` |
-| ACE | 70.5 / 37.5 | [`references/ace/configs/tau2_accumulation.yaml`](references/ace/configs/tau2_accumulation.yaml)<br>[`references/ace/configs/tau2_inference.yaml`](references/ace/configs/tau2_inference.yaml) | `outputs/baselines/ace/memory/tau2`<br>`outputs/baselines/ace/inference/tau2` |
-| DAEDALUS-curated | 70.0 / 35.0 | [`tau2/accumulation/curated.yaml`](configs/tau2/accumulation/curated.yaml)<br>[`tau2/inference/curated.yaml`](configs/tau2/inference/curated.yaml) | `outputs/daedalus-curated/tau2`<br>`outputs/inference/tau2/main-results/daedalus-curated` |
-| PREPING | 60.0 / 25.0 | [`tau2/inference/preping.yaml`](configs/tau2/inference/preping.yaml) | playbook `outputs/baselines/preping/memory/tau2/`<br>`outputs/inference/tau2/main-results/preping` |
-| DAEDALUS | 67.5 / 37.5 | [`tau2/generation/daedalus.yaml`](configs/tau2/generation/daedalus.yaml)<br>[`tau2/inference/daedalus.yaml`](configs/tau2/inference/daedalus.yaml) | `outputs/daedalus/tau2`<br>`outputs/inference/tau2/main-results/daedalus` |
+| AutoGuide | 62.2 / 25.0 | [`references/autoguide/configs/tau2_accumulation.yaml`](references/autoguide/configs/tau2_accumulation.yaml)<br>[`references/autoguide/configs/tau2_inference.yaml`](references/autoguide/configs/tau2_inference.yaml) | `outputs/baselines/autoguide/memory/tau2`<br>`outputs/baselines/autoguide/inference/tau2` |
+| ReasoningBank | 64.5 / 36.7 | [`references/reasoningbank/configs/tau2_accumulation.yaml`](references/reasoningbank/configs/tau2_accumulation.yaml)<br>[`references/reasoningbank/configs/tau2_inference.yaml`](references/reasoningbank/configs/tau2_inference.yaml) | `outputs/baselines/reasoningbank/memory/tau2`<br>`outputs/baselines/reasoningbank/inference/tau2` |
+| ERL | 65.8 / 33.3 | [`references/erl/configs/tau2_accumulation.yaml`](references/erl/configs/tau2_accumulation.yaml)<br>[`references/erl/configs/tau2_inference.yaml`](references/erl/configs/tau2_inference.yaml) | `outputs/baselines/erl/memory/tau2`<br>`outputs/baselines/erl/inference/tau2` |
+| ExpeL | 70.5 / 40.8 | [`references/expel/configs/tau2_accumulation.yaml`](references/expel/configs/tau2_accumulation.yaml)<br>[`references/expel/configs/tau2_inference.yaml`](references/expel/configs/tau2_inference.yaml) | `outputs/baselines/expel/memory/tau2_l4`<br>`outputs/baselines/expel/inference/tau2_l4` |
+| ACE | 68.5 / 36.7 | [`references/ace/configs/tau2_accumulation.yaml`](references/ace/configs/tau2_accumulation.yaml)<br>[`references/ace/configs/tau2_inference.yaml`](references/ace/configs/tau2_inference.yaml) | `outputs/baselines/ace/memory/tau2`<br>`outputs/baselines/ace/inference/tau2` |
+| DAEDALUS-curated | 70.5 / 39.2 | [`tau2/accumulation/curated.yaml`](configs/tau2/accumulation/curated.yaml)<br>[`tau2/inference/curated.yaml`](configs/tau2/inference/curated.yaml) | `outputs/daedalus-curated/tau2`<br>`outputs/inference/tau2/main-results/daedalus-curated` |
+| PREPING | 58.8 / 25.0 | [`tau2/inference/preping.yaml`](configs/tau2/inference/preping.yaml) | playbook `outputs/baselines/preping/memory/tau2/`<br>`outputs/inference/tau2/main-results/preping` |
+| DAEDALUS | 70.7 / 39.2 | [`tau2/generation/daedalus.yaml`](configs/tau2/generation/daedalus.yaml)<br>[`tau2/inference/daedalus.yaml`](configs/tau2/inference/daedalus.yaml) | `outputs/daedalus/tau2`<br>`outputs/inference/tau2/main-results/daedalus` |
 
 ## Table 1 — AutomationBench (Operations)
 
-MSR / pass^5 over five inference runs. Memory is built once (first output), then evaluated (second).
+MSR / pass^5 averaged over the three banks, each evaluated with five inference runs. Memory is built once (first output), then evaluated (second).
 
 | item | paper | configs | outputs |
 | --- | --- | --- | --- |
 | No-memory baseline | 31.7 / 12.9 | [`automationbench/inference/baseline.yaml`](configs/automationbench/inference/baseline.yaml) | `outputs/inference/automationbench/main-results/no-memory` |
-| AutoGuide | 35.4 / 18.6 | [`references/autoguide/configs/automationbench_accumulation.yaml`](references/autoguide/configs/automationbench_accumulation.yaml)<br>[`references/autoguide/configs/automationbench_inference.yaml`](references/autoguide/configs/automationbench_inference.yaml) | `outputs/baselines/autoguide/memory/automationbench`<br>`outputs/baselines/autoguide/inference/automationbench` |
-| ReasoningBank | 19.1 / 2.9 | [`references/reasoningbank/configs/automationbench_accumulation.yaml`](references/reasoningbank/configs/automationbench_accumulation.yaml)<br>[`references/reasoningbank/configs/automationbench_inference.yaml`](references/reasoningbank/configs/automationbench_inference.yaml) | `outputs/baselines/reasoningbank/memory/automationbench`<br>`outputs/baselines/reasoningbank/inference/automationbench` |
-| ERL | 33.4 / 15.7 | [`references/erl/configs/automationbench_accumulation.yaml`](references/erl/configs/automationbench_accumulation.yaml)<br>[`references/erl/configs/automationbench_inference.yaml`](references/erl/configs/automationbench_inference.yaml) | `outputs/baselines/erl/memory/automationbench`<br>`outputs/baselines/erl/inference/automationbench` |
-| ExpeL | 42.6 / 21.4 | [`references/expel/configs/automationbench_accumulation.yaml`](references/expel/configs/automationbench_accumulation.yaml)<br>[`references/expel/configs/automationbench_inference.yaml`](references/expel/configs/automationbench_inference.yaml) | `outputs/baselines/expel/memory/automationbench`<br>`outputs/baselines/expel/inference/automationbench` |
-| ACE | 26.3 / 10.0 | [`references/ace/configs/automationbench_accumulation.yaml`](references/ace/configs/automationbench_accumulation.yaml)<br>[`references/ace/configs/automationbench_inference.yaml`](references/ace/configs/automationbench_inference.yaml) | `outputs/baselines/ace/memory/automationbench`<br>`outputs/baselines/ace/inference/automationbench` (ran with `ace.playbook_preamble: true`, not yet in this code) |
-| DAEDALUS-curated | 40.0 / 24.3 | [`automationbench/accumulation/curated.yaml`](configs/automationbench/accumulation/curated.yaml)<br>[`automationbench/inference/curated.yaml`](configs/automationbench/inference/curated.yaml) | `outputs/daedalus-curated/automationbench`<br>`outputs/inference/automationbench/main-results/daedalus-curated` |
-| PREPING | 34.9 / 15.7 | [`automationbench/inference/preping.yaml`](configs/automationbench/inference/preping.yaml) | playbook `outputs/baselines/preping/memory/automationbench/`<br>`outputs/inference/automationbench/main-results/preping` |
-| DAEDALUS | 36.0 / 21.4 | [`automationbench/generation/daedalus.yaml`](configs/automationbench/generation/daedalus.yaml)<br>[`automationbench/inference/daedalus.yaml`](configs/automationbench/inference/daedalus.yaml) | `outputs/daedalus/automationbench`<br>`outputs/inference/automationbench/main-results/daedalus` |
+| AutoGuide | 33.1 / 14.8 | [`references/autoguide/configs/automationbench_accumulation.yaml`](references/autoguide/configs/automationbench_accumulation.yaml)<br>[`references/autoguide/configs/automationbench_inference.yaml`](references/autoguide/configs/automationbench_inference.yaml) | `outputs/baselines/autoguide/memory/automationbench`<br>`outputs/baselines/autoguide/inference/automationbench` |
+| ReasoningBank | 20.3 / 4.3 | [`references/reasoningbank/configs/automationbench_accumulation.yaml`](references/reasoningbank/configs/automationbench_accumulation.yaml)<br>[`references/reasoningbank/configs/automationbench_inference.yaml`](references/reasoningbank/configs/automationbench_inference.yaml) | `outputs/baselines/reasoningbank/memory/automationbench`<br>`outputs/baselines/reasoningbank/inference/automationbench` |
+| ERL | 37.8 / 18.1 | [`references/erl/configs/automationbench_accumulation.yaml`](references/erl/configs/automationbench_accumulation.yaml)<br>[`references/erl/configs/automationbench_inference.yaml`](references/erl/configs/automationbench_inference.yaml) | `outputs/baselines/erl/memory/automationbench`<br>`outputs/baselines/erl/inference/automationbench` |
+| ExpeL | 44.3 / 27.1 | [`references/expel/configs/automationbench_accumulation.yaml`](references/expel/configs/automationbench_accumulation.yaml)<br>[`references/expel/configs/automationbench_inference.yaml`](references/expel/configs/automationbench_inference.yaml) | `outputs/baselines/expel/memory/automationbench_l4`<br>`outputs/baselines/expel/inference/automationbench_l4` |
+| ACE | 29.1 / 13.3 | [`references/ace/configs/automationbench_accumulation.yaml`](references/ace/configs/automationbench_accumulation.yaml)<br>[`references/ace/configs/automationbench_inference.yaml`](references/ace/configs/automationbench_inference.yaml) | `outputs/baselines/ace/memory/automationbench`<br>`outputs/baselines/ace/inference/automationbench` (bank 1 ran with `ace.playbook_preamble: true`, not yet in this code; banks 2 and 3 ran without it) |
+| DAEDALUS-curated | 38.9 / 19.1 | [`automationbench/accumulation/curated.yaml`](configs/automationbench/accumulation/curated.yaml)<br>[`automationbench/inference/curated.yaml`](configs/automationbench/inference/curated.yaml) | `outputs/daedalus-curated/automationbench`<br>`outputs/inference/automationbench/main-results/daedalus-curated` |
+| PREPING | 32.7 / 11.9 | [`automationbench/inference/preping.yaml`](configs/automationbench/inference/preping.yaml) | playbook `outputs/baselines/preping/memory/automationbench/`<br>`outputs/inference/automationbench/main-results/preping` |
+| DAEDALUS | 34.6 / 16.2 | [`automationbench/generation/daedalus.yaml`](configs/automationbench/generation/daedalus.yaml)<br>[`automationbench/inference/daedalus.yaml`](configs/automationbench/inference/daedalus.yaml) | `outputs/daedalus/automationbench`<br>`outputs/inference/automationbench/main-results/daedalus` |
 
 ## Table 2 — cross-family transfer (AppWorld)
 
@@ -141,9 +146,14 @@ Precision / recall / κbench / κinter. The judge re-reads run 0 of each benchma
 
 ## Table 5 — auxiliary agents on GPT-5.4-mini (AppWorld)
 
+MSR / gain over the no-memory baseline, averaged over three banks (suffixes `_bank2` and `_bank3`, as in Table 1). Each run's `config.yaml` snapshot holds its full settings.
+
 | item | paper | configs | outputs |
 | --- | --- | --- | --- |
-| GPT-5.4-mini auxiliary agents | 51.2 / 20.2 / 67.2 | [`appworld/generation/aux_gpt54mini.yaml`](configs/appworld/generation/aux_gpt54mini.yaml)<br>[`appworld/inference/aux_gpt54mini.yaml`](configs/appworld/inference/aux_gpt54mini.yaml) | `outputs/daedalus/appworld_aux-gpt-5.4-mini`<br>`outputs/inference/appworld/aux-model/aux-gpt-5.4-mini` |
+| DAEDALUS | 50.9 / +6.6 | [`appworld/generation/aux_gpt54mini.yaml`](configs/appworld/generation/aux_gpt54mini.yaml)<br>[`appworld/inference/aux_gpt54mini.yaml`](configs/appworld/inference/aux_gpt54mini.yaml) | `outputs/daedalus/appworld_aux-gpt-5.4-mini`<br>`outputs/inference/appworld/aux-model/aux-gpt-5.4-mini` |
+| ExpeL | 57.4 / +13.1 | the Table 1 ExpeL configs with GPT-5.4-mini in every auxiliary role | `outputs/baselines/expel/memory/appworld_aux-gpt-5.4-mini`<br>`outputs/baselines/expel/inference/appworld_aux-gpt-5.4-mini` |
+| ACE | 63.8 / +19.5 | the Table 1 ACE configs with GPT-5.4-mini in every auxiliary role | `outputs/baselines/ace/memory/appworld_aux-gpt-5.4-mini`<br>`outputs/baselines/ace/inference/appworld_aux-gpt-5.4-mini` |
+| PREPING | 48.2 / +3.9 | [`appworld/inference/preping.yaml`](configs/appworld/inference/preping.yaml) on the GPT-5.4-mini playbook | playbook `outputs/baselines/preping/memory/appworld_aux-gpt-5.4-mini/`<br>`outputs/inference/appworld/aux-model/preping` |
 
 ## Table 6 — consolidation and injection (AppWorld)
 
@@ -173,14 +183,14 @@ MSR / pass^5.
 | k = 20 | 53.0 | [`appworld/inference/bm25_k20.yaml`](configs/appworld/inference/bm25_k20.yaml) | `outputs/inference/appworld/memory-use/bm25_k20` |
 | k = 30 | 58.2 | [`appworld/inference/bm25_k30.yaml`](configs/appworld/inference/bm25_k30.yaml) | `outputs/inference/appworld/memory-use/bm25_k30` |
 
-## Table 9 — retrieval query (AppWorld, BM25, k = 5)
+## Table 10 — retrieval query (AppWorld, BM25, k = 5)
 
 | item | paper | configs | outputs |
 | --- | --- | --- | --- |
 | PRE-GEN | 52.0 / 22.0 | [`appworld/inference/bm25_k5.yaml`](configs/appworld/inference/bm25_k5.yaml) | same as Table 6 |
 | R2R | 44.2 / 11.9 | [`appworld/inference/retrieval_bm25_r2r_k5.yaml`](configs/appworld/inference/retrieval_bm25_r2r_k5.yaml) | `outputs/inference/appworld/memory-use/bm25_k5_r2r` |
 
-## Table 10 — injection modes (AppWorld, Qwen3-Embedding-4B, k = 5)
+## Table 11 — injection modes (AppWorld, Qwen3-Embedding-4B, k = 5)
 
 The Distinct column is `daedalus.scripts.retrieval_diversity`.
 
@@ -218,14 +228,42 @@ The Distinct column is `daedalus.scripts.retrieval_diversity`.
 | Table 8 — extractor GPT-5.4, high | 60.8 / 36.3 | [`appworld/accumulation/curated.yaml`](configs/appworld/accumulation/curated.yaml)<br>[`appworld/inference/curated.yaml`](configs/appworld/inference/curated.yaml) | same as Table 1 |
 | Counterfactual replay, without heuristic | 66.7 / 40.7 (pass^3) | `tasks_as_test_set ... --model gpt-5.4-mini --num-runs 3` | `outputs/evaluation-proxy/appworld/gpt-5.4-mini` |
 | Counterfactual replay, with heuristic | 77.0 / 55.6 (pass^3) | `tasks_as_test_set ... --model gpt-5.4-mini --num-runs 3 --own-heuristic` | `outputs/evaluation-proxy/appworld/gpt-5.4-mini_own_heuristic` |
-| Table 14 — solver rollouts |  | — | count the traces of the Table 1 memory-construction folders |
+| Table 9 — 90 training worlds | 56.8 | as Table 1 | the three DAEDALUS banks of Table 1 |
+| Table 9 — single world (`82e2fac_1`), three generation runs | 55.9 | [`appworld/generation/single_world.yaml`](configs/appworld/generation/single_world.yaml), `single_world_2.yaml`, `single_world_3.yaml`<br>[`appworld/inference/single_world.yaml`](configs/appworld/inference/single_world.yaml), `single_world_2.yaml`, `single_world_3.yaml` | `outputs/daedalus/appworld_single-world{,_2,_3}`<br>`outputs/inference/appworld/seed-worlds/single-world{,_2,_3}` |
+| Table 9 — single world, Amazon and Gmail not excluded | 57.1 | [`appworld/generation/single_world_all_apps.yaml`](configs/appworld/generation/single_world_all_apps.yaml)<br>[`appworld/inference/single_world_all_apps.yaml`](configs/appworld/inference/single_world_all_apps.yaml) | `outputs/daedalus/appworld_single-world_all-apps`<br>`outputs/inference/appworld/seed-worlds/single-world_all-apps` |
+
+## Appendix F
+
+| item | paper | configs | outputs |
+| --- | --- | --- | --- |
+| Table 15 — generation cost and solver rollouts |  | — | the `usage/` ledgers and the traces of the Table 1 memory-construction folders |
+| Table 16 — break-even point |  | — | Table 1 inference costs and Table 15 generation costs |
+| Budget-matched DAEDALUS, bank 1 (10 sessions) | 51.1 (three banks) | [`appworld/inference/scaling_first10.yaml`](configs/appworld/inference/scaling_first10.yaml) | `outputs/inference/appworld/exploration-budget/10-sessions` |
+| Budget-matched DAEDALUS, banks 2 and 3 (8 sessions) |  | `consolidate outputs/daedalus/appworld_bank{2,3} --pool pool_e5_8sessions.json`, then [`appworld/inference/daedalus.yaml`](configs/appworld/inference/daedalus.yaml) on `consolidated_pool_e5_8sessions.json` | `outputs/inference/appworld/equal-budget/daedalus_bank{2,3}` |
+
+## Appendix G
+
+| item | paper | configs | outputs |
+| --- | --- | --- | --- |
+| Table 17 — audit of the Explorer's success conditions |  | — (verifier agent, GPT-6.1 Sol) | `outputs/condition-audit/` (`labels/`, `transcripts/`, `report.json`) |
+
+## Appendix H
+
+| item | paper | configs | outputs |
+| --- | --- | --- | --- |
+| Table 18 — ACE with ground truth | 43.1 / 63.5 / 26.0 (MSR) | not yet in this code (`ace.ground_truth: true`) | `outputs/baselines/ace/memory/<benchmark>_gt`<br>`outputs/baselines/ace/inference/<benchmark>_gt` |
+| Table 19 — ExpeL, training tasks (*L* = 3) | 59.0 | the Table 1 ExpeL configs with `expel.success_batch_size: 3` and `experiment_name: appworld` | `outputs/baselines/expel/memory/appworld`<br>`outputs/baselines/expel/inference/appworld` |
+| Table 19 — ExpeL, generated tasks | 50.8 | not yet in this code (`expel.generated_tasks`) | `outputs/baselines/expel/memory/appworld_generated`<br>`outputs/baselines/expel/inference/appworld_generated` |
+| Table 19 — ACE, generated tasks | 51.9 | not yet in this code (`ace.generated_tasks`) | `outputs/baselines/ace/memory/appworld_generated`<br>`outputs/baselines/ace/inference/appworld_generated` |
+| Table 19 — ACE with ground truth, generated tasks | 53.2 | not yet in this code (`ace.generated_tasks`, `ace.ground_truth: true`) | `outputs/baselines/ace/memory/appworld_generated_gt`<br>`outputs/baselines/ace/inference/appworld_generated_gt` |
+| DAEDALUS Consolidator on PREPING playbooks | 49.8 (three playbooks) | `consolidate outputs/baselines/preping/memory/appworld_daedalus-consolidator{,_bank2,_bank3}`, then [`appworld/inference/preping.yaml`](configs/appworld/inference/preping.yaml) on its `consolidated_pool.json` | `outputs/baselines/preping/memory/appworld_daedalus-consolidator{,_bank2,_bank3}`<br>`outputs/inference/appworld/preping-consolidator/preping{,_bank2,_bank3}` |
+| GPT-5.4 as the base agent, no memory | 69.6 / 38.7 | [`appworld/inference/baseline.yaml`](configs/appworld/inference/baseline.yaml) with `agent.model: gpt-5.4` | `outputs/inference/appworld/gpt-5.4-agent/no-memory` |
+| GPT-5.4 as the base agent, DAEDALUS bank | 77.6 / 57.1 | [`appworld/inference/daedalus.yaml`](configs/appworld/inference/daedalus.yaml) with `agent.model: gpt-5.4` | `outputs/inference/appworld/gpt-5.4-agent/daedalus` |
 
 ## Notes on reproducing
 
-- **Near-duplicate filter.** The 90-session AppWorld run dropped seven accepted tasks whose
-  tool paths near-duplicated banked ones (`generation.min_novelty: 0.05`). The filter is not
-  part of the method and is off by default (`min_novelty: -1`); the paper's bank is the 81
-  heuristics of that run.
+- **AppWorld bank.** The released 90-session run retained 81 heuristics after excluding
+  seven tasks with similar tool paths. New runs keep those tasks if they meet the difficulty criteria.
 - **Generation-time extractor effort.** The generation pipeline sends no reasoning effort to
   the extractor for the DAEDALUS stage (provider default), as in the paper's runs; the
   `accumulation.extraction_reasoning_effort` of a generation config is read by the Table 3
@@ -248,5 +286,11 @@ The Distinct column is `daedalus.scripts.retrieval_diversity`.
   traces with the benchmark's own extraction prompt
   (`daedalus/benchmarks/automationbench/prompts/accumulation_memory_extraction.txt`), which a
   fresh run uses directly. The `sessions/` files keep the heuristics extracted during the run.
+- **ExpeL rollouts.** Bank 1 on every benchmark, and banks 2 and 3 on AppWorld, reuse the
+  experiences (rollouts) of an *L* = 3 run, so only the insight extraction differs. A fresh
+  run gathers its own.
+- **τ² bank 2.** `outputs/inference/tau2/main-results/daedalus_bank2` evaluates
+  `consolidated_pool.json`, the second of three consolidations of the same heuristics.
+  τ² banks 2 and 3 ran as 24 sessions and a resume of 50.
 - **Figure 8.** The gpt-5.4-mini point now uses the standard no-memory baseline (44.3), like
   every other model; with it, Kendall's τ is 0.89 (34/36 pairs) for both MSR and pass^3.

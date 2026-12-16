@@ -1,7 +1,7 @@
 # Paper: Table 1, expel (automationbench).
-# Output: outputs/baselines/expel/memory/automationbench/
+# Output: outputs/baselines/expel/memory/automationbench_l4/
 benchmark: automationbench
-experiment_name: automationbench
+experiment_name: automationbench_l4
 agent:
   model: gpt-5.6-luna
   reasoning_effort: medium

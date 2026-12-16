@@ -42,7 +42,6 @@ from daedalus.core.generation import coverage
 from daedalus.core.generation.accumulate import accumulate_for_task, single_attempt_for_task
 from daedalus.core.generation.backend import GenerationBackend, get_generation_backend
 from daedalus.core.generation.guidelines import update_explorer_memory
-from daedalus.core.generation.novelty import novelty_score
 from daedalus.core.llm.client import FatalLLMError, LLMClient
 from daedalus.core.logging import console
 from daedalus.core.logging.accounting import CostAccounting
@@ -215,7 +214,6 @@ def _run_one_session(
     i: int,
     prior_tasks: list[str],
     guidelines: list[str],
-    covered_paths: list[list[str]],
     solver_trace_dir: Path,
     pfx: str,
     coverage_goal: str = "",
@@ -238,9 +236,9 @@ def _run_one_session(
         "guidelines_before": list(guidelines),
     }
 
-    def stop(result: str, current: Any = None, tokens: list[str] | None = None) -> dict:
+    def stop(result: str, current: Any = None) -> dict:
         return {"result": result, "heuristic": None, "current": current,
-                "tokens": tokens or [], "trajectory": [], "entered_refinement": False,
+                "tokens": [], "trajectory": [], "entered_refinement": False,
                 "record": record}
 
     def admissible(spec: dict[str, Any] | None, what: str) -> str | None:
@@ -271,16 +269,12 @@ def _run_one_session(
         return stop("excluded_app" if "excluded" in why else "invalid_spec", artifact)
 
     tokens = backend.spec_path(artifact)
-    nov = novelty_score(tokens, covered_paths)
-    record.update(predicted_path=tokens, novelty=nov)
+    record["predicted_path"] = tokens
     task_text = backend.spec_task_text(artifact)
     console.info(
-        f"{pfx} [{i}] task: {task_text[:100]} | path={' → '.join(tokens)} | nov={nov:.2f}",
+        f"{pfx} [{i}] task: {task_text[:100]} | path={' → '.join(tokens)}",
         flush=True,
     )
-    if nov < gen.min_novelty:
-        console.info(f"{pfx} [{i}] near-duplicate — skip", flush=True)
-        return stop("near_duplicate", artifact, tokens)
 
     def solve(spec: dict, trace_prefix: str) -> tuple[dict, str, str | None]:
         summary = backend.solve(ctx, spec, cfg, extraction_llm, judge_llm, trace_prefix, runner)
@@ -294,7 +288,10 @@ def _run_one_session(
                 "trace": summary.get("last_trace_text", ""), "spec": spec,
                 "defect": summary.get("spec_defect")}
 
-    summary, result, heuristic = solve(artifact, f"s{i}_" if single_attempt else "")
+    # Traces are named `<ctx>_<prefix>attempt<n>.json` in one folder shared by all
+    # workers, so the prefix carries the session: without it, every session played in
+    # the same world overwrites the previous one's traces.
+    summary, result, heuristic = solve(artifact, f"s{i}_")
     console.info(f"{pfx} [{i}] solve → {result}", flush=True)
     trajectory = [trajectory_entry(artifact, result, summary)]
     refine_records: list[dict] = []
@@ -329,13 +326,13 @@ def _run_one_session(
         if why:
             console.info(f"{pfx} [{i}] {why} — stopping", flush=True)
             break
-        summary, result, heuristic = solve(revised, f"r{r}_")
+        summary, result, heuristic = solve(revised, f"s{i}_r{r}_")
         current = revised
         trajectory.append(trajectory_entry(revised, result, summary))
         console.info(f"{pfx} [{i}] refine {r} → {result}", flush=True)
 
     record["accumulation_summary"] = summary
-    record["solver_traces"] = str(solver_trace_dir / f"{ctx}_*attempt*.json")
+    record["solver_traces"] = str(solver_trace_dir / f"{ctx}_s{i}_*attempt*.json")
     record["refinements"] = refine_records
     record["trajectory"] = [{"task": a["task"], "result": a["result"]} for a in trajectory]
     return {
@@ -361,7 +358,7 @@ def _merge_bank(
 ) -> dict[str, Any]:
     """Merge one session's bundle into the shared bank and pool, under the lock.
 
-    Returns the (possibly reclassified) result and the bank sizes. The guideline update, an
+    Returns the result and the bank sizes. The guideline update, an
     LLM call, runs after the lock is released.
     """
     gen = cfg.generation
@@ -369,14 +366,9 @@ def _merge_bank(
     with _file_lock(lock_path):
         bank = _read_bank(tasks_path)
         result = b["result"]
-        novelty, heuristic_rejected, heuristic_banked = None, "", False
+        heuristic_rejected, heuristic_banked = "", False
         # Row C keeps every task it attempted, solved or not, and every extracted heuristic.
         accepted = result in ("solved", "failed") if single_attempt else result == "banked"
-        if accepted:
-            novelty = novelty_score(b["tokens"], [t["path"] for t in bank["tasks"]])
-            if novelty < gen.min_novelty:
-                result = "near_duplicate"  # another worker banked a near-duplicate meanwhile
-                accepted = False
         if accepted:
             # The heuristic is mined from the SOLVER's trace, and the solver sees the whole
             # environment, held-out apps included: screen the heuristic too, not only the spec.
@@ -391,7 +383,7 @@ def _merge_bank(
                 pool.add(_new_pool_item(heuristic, f"gen:{ctx}", tags))
                 pool.save(pool_path, overwrite=True)
                 heuristic_banked = True
-            rec = backend.bank_record(ctx, b["current"], b["tokens"], novelty,
+            rec = backend.bank_record(ctx, b["current"], b["tokens"],
                                       len(b["trajectory"]) - 1)
             if heuristic_rejected:
                 rec["heuristic_rejected"] = heuristic_rejected
@@ -410,7 +402,6 @@ def _merge_bank(
         _write_bank(tasks_path, bank)
         merged = {
             "result": result,
-            "novelty": novelty,
             "heuristic_banked": heuristic_banked,
             "heuristic_rejected": heuristic_rejected or None,
             "guidelines_after": list(bank["guidelines"]),
@@ -445,6 +436,22 @@ def _merge_bank(
 
 
 # ── workers ──────────────────────────────────────────────────────────────────
+
+# A worker stops claiming sessions after this many failures in a row. Some failures leave
+# the process itself broken (e.g. AppWorld's frozen clock: after one failed reset, every
+# later world fails to open), and such a worker would otherwise fail every remaining
+# session in seconds and drain the shared counter. Healthy workers pick up the rest; the
+# unclaimed sessions are run on `--resume`.
+_MAX_SESSION_ERRORS_IN_A_ROW = 2
+
+
+def _stop_after_errors(errors_in_a_row: int, pfx: str) -> bool:
+    if errors_in_a_row < _MAX_SESSION_ERRORS_IN_A_ROW:
+        return False
+    console.info(f"{pfx} {errors_in_a_row} sessions failed in a row — this worker stops "
+                 "claiming sessions (resume the run to play the rest)", flush=True)
+    return True
+
 
 
 def _claim_session(tasks_path: Path, lock_path: Path, target_total: int) -> tuple[int, dict] | None:
@@ -509,12 +516,12 @@ def _explorer_worker(
     # Row C runs without explorer guidelines and without coverage steering.
     guided = gen.explorer_guidelines and gen.stage == DAEDALUS
 
+    errors_in_a_row = 0
     while (claim := _claim_session(tasks_path, lock_path, target_total)) is not None:
         i, bank = claim
         ctx = contexts[i % len(contexts)]
         guidelines = list(bank["guidelines"]) if guided else []
         prior_tasks = [t["task"] for t in bank["tasks"]]
-        covered = [t["path"] for t in bank["tasks"]]
         # The tally may be slightly stale by the time the session ends — by design.
         cov_goal, cov_tally = ("", "") if gen.stage != DAEDALUS else _coverage_prompts(
             bank, gen, progress=i / max(1, target_total),
@@ -534,7 +541,7 @@ def _explorer_worker(
             )
             b = _run_one_session(
                 cfg, backend, explorer, judge_llm, extraction_llm, ctx, i,
-                prior_tasks, guidelines, covered, solver_trace_dir, pfx,
+                prior_tasks, guidelines, solver_trace_dir, pfx,
                 coverage_goal=cov_goal, coverage_tally=cov_tally,
                 reload_guidelines=(lambda: _read_guidelines(tasks_path, lock_path))
                 if guided else None,
@@ -568,6 +575,11 @@ def _explorer_worker(
                 "session_index": i, "sandbox_id": ctx, "kind": "session_error",
                 "stage": gen.stage, "error": f"{type(e).__name__}: {e}",
             })
+            errors_in_a_row += 1
+            if _stop_after_errors(errors_in_a_row, pfx):
+                return
+        else:
+            errors_in_a_row = 0
 
 
 def _explorer_with_bank_worker(
@@ -588,6 +600,7 @@ def _explorer_with_bank_worker(
     """
     tasks_path, pool_path = Path(paths["tasks"]), Path(paths["pool"])
     sessions_dir, lock_path = Path(paths["sessions"]), Path(paths["lock"])
+    errors_in_a_row = 0
     while True:
         with _file_lock(lock_path):
             bank = _read_bank(tasks_path)
@@ -650,6 +663,11 @@ def _explorer_with_bank_worker(
                 "session_index": i, "sandbox_id": ctx, "kind": "session_error",
                 "stage": EXPLORER_WITH_BANK, "error": f"{type(e).__name__}: {e}",
             })
+            errors_in_a_row += 1
+            if _stop_after_errors(errors_in_a_row, pfx):
+                return
+        else:
+            errors_in_a_row = 0
 
 
 # ── the run ──────────────────────────────────────────────────────────────────
@@ -659,16 +677,20 @@ def _resolve_coverage_goal(cfg: ExperimentConfig, sessions_dir: Path) -> coverag
     """The run's coverage goal: loaded from `coverage_tags_path`, or surveyed once.
 
     A survey runs in a throwaway copy of the environment; its transcript is saved as the
-    run's `session_coverage` record. Any failure degrades to an empty goal (no steering).
+    run's `session_coverage` record. A failed survey degrades to an empty goal (no
+    steering); a configured `coverage_tags_path` that cannot be read stops the run, since
+    running on without it would silently be the no-survey ablation (Table 3).
     """
     gen = cfg.generation
     if gen.coverage_tags_path:
         try:
             goal = coverage.load(gen.coverage_tags_path)
         except (OSError, ValueError) as e:
-            console.info(f"Coverage goal: could not read {gen.coverage_tags_path} "
-                         f"({type(e).__name__}: {e}) — continuing without tag steering.")
-            return coverage.CoverageGoal()
+            raise SystemExit(
+                f"Coverage goal: could not read {gen.coverage_tags_path} "
+                f"({type(e).__name__}: {e}). Fix the path, or set coverage_tags: false "
+                f"to run without tag steering."
+            ) from e
         console.info(f"Coverage goal: {len(goal.tags)} tag(s) loaded from "
                      f"{gen.coverage_tags_path}")
         # A goal surveyed without the current hold-out would reveal the hidden apps.

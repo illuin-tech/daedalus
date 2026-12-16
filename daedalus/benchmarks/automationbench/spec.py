@@ -90,8 +90,7 @@ def _host_to_service() -> dict[str, str]:
 
     Splitting the host on dots does NOT work: gmail, sheets, drive and calendar all live
     under `*.googleapis.com`, so a naive `host.split(".")[-2]` collapses them to
-    "googleapis" and the novelty measure goes blind — on the first 30-session run it saw
-    only 4 distinct tokens across 23 banked tasks.
+    "googleapis".
     """
     global _HOST_TO_SERVICE
     if _HOST_TO_SERVICE is None:
@@ -115,7 +114,7 @@ def _host_to_service() -> dict[str, str]:
 
 
 def spec_path(spec: dict[str, Any]) -> list[str]:
-    """Ordered tool tokens of the intended solution, for the novelty measure.
+    """Ordered tool tokens of the intended solution.
 
     A path entry is "METHOD url", too specific to compare across tasks (record ids differ
     every time). The token is the service plus the HTTP verb — "salesforce PATCH" — which

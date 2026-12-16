@@ -30,7 +30,7 @@ and outputs.
 | `appworld`, `tau2`, `automationbench` | all | task selection and environment (split, domain, step cap, τ² user simulator) |
 | `memory` | inference | `enabled`, `pool_path`, `heuristics_at_start` (the method: whole bank at task start), or per-turn `retriever` + `injection.policy` + `retrieval_mode` |
 | `accumulation` | accumulation, generation | the Solver loop: `max_failures` (Nf), `num_success_to_continue` (Ns), `extraction_model` |
-| `generation` | generation | the Explorer, Judge, Surveyor (`coverage_tags`), guideline bank (`explorer_guidelines`), `max_refinements` (Nr), `num_sessions`, `stage` (Table 3 ablations B and C) |
+| `generation` | generation | the Explorer, Judge, Surveyor (`coverage_tags`), guideline bank (`explorer_guidelines`), `max_refinements` (Nr), `num_sessions`, `stage` (Table 3 ablations B and C), `sandbox_dataset` / `use_single_env_state` (which AppWorld worlds the sessions play in) |
 | `run` | all | `num_runs`, `parallel`, `max_tasks` |
 | `provider_routing` | all | OpenRouter upstream pinning (the Qwen and DeepSeek runs) |
 

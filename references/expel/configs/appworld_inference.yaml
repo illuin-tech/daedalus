@@ -1,7 +1,7 @@
 # Paper: Table 1, expel (appworld).
-# Output: outputs/baselines/expel/inference/appworld/
+# Output: outputs/baselines/expel/inference/appworld_l4/
 benchmark: appworld
-experiment_name: appworld
+experiment_name: appworld_l4
 appworld:
   dataset: test_normal
 run:
@@ -9,4 +9,4 @@ run:
   parallel: 10
 kind: inference
 expel:
-  insights_path: outputs/baselines/expel/memory/appworld/pool.json
+  insights_path: outputs/baselines/expel/memory/appworld_l4/pool.json

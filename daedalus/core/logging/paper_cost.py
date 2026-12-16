@@ -1,7 +1,7 @@
 """The cost reported in the paper: every call at OpenAI standard-tier prices, with each
 conversation's earlier prompt assumed to be fully cached (paper Section 4.1).
 
-`cost_per_run(run_dir)` is the "$" column of Tables 1, 3, 6, 9 and 10: `full_cache_cost`
+`cost_per_run(run_dir)` is the "$" column of Tables 1, 3, 6, 10 and 11: `full_cache_cost`
 at the standard tier, divided by the number of repeats (`run_<i>/` folders). Calls are
 priced one by one with `PriceSnapshot.price_call` (the long-context surcharge is decided
 per request). Tokens come from the per-call usage ledger, else from the traces' per-turn

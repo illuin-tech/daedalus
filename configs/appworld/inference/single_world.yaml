@@ -1,0 +1,15 @@
+# Paper: Table 9, single world, run 1: the single-world DAEDALUS bank on test_normal; compare with
+# daedalus.yaml (Table 1) and preping.yaml, which builds in the same world.
+# Output: outputs/inference/appworld/seed-worlds/single-world/
+benchmark: appworld
+experiment_name: single-world
+category: seed-worlds
+appworld:
+  dataset: test_normal
+memory:
+  enabled: true
+  pool_path: outputs/daedalus/appworld_single-world/consolidated_pool.json
+  heuristics_at_start: true
+run:
+  num_runs: 5
+  parallel: 30

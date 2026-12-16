@@ -1,8 +1,8 @@
 # Paper: Table 1, expel (tau2), rerun with gpt-5.4 for every auxiliary role (paper Section 4).
 # Rebuilt from the launch config (tau2_inference_cap200_gpt54aux.yaml); it matches the run snapshot.
-# Output: outputs/baselines/expel/inference/tau2/
+# Output: outputs/baselines/expel/inference/tau2_l4/
 benchmark: tau2
-experiment_name: tau2
+experiment_name: tau2_l4
 tau2:
   task_split: test
   solver_mode: conversational
@@ -12,4 +12,4 @@ run:
   parallel: 10
 kind: inference
 expel:
-  insights_path: outputs/baselines/expel/memory/tau2/pool.json
+  insights_path: outputs/baselines/expel/memory/tau2_l4/pool.json

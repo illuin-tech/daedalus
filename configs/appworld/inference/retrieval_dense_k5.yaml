@@ -1,4 +1,4 @@
-# Paper: Table 6 Qwen3-Emb.; Table 10 cumulative, deduplicated.
+# Paper: Table 6 Qwen3-Emb.; Table 11 cumulative, deduplicated.
 # Output: outputs/inference/appworld/memory-use/qwen3-emb_k5/
 benchmark: appworld
 experiment_name: qwen3-emb_k5

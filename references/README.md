@@ -3,7 +3,7 @@
 The memory baselines of the paper, re-implemented on daedalus's harness. Each one reuses
 daedalus's benchmarks, solver agents, trace format, parallel runner and scoring, and replaces
 only what a memory method owns: how memory is built (`accumulation`) and how it is retrieved
-and injected at test time (`run`). Hyperparameters are those of the paper's Table 13
+and injected at test time (`run`). Hyperparameters are those of the paper's Table 14
 (Appendix E).
 
 | method | folder | paper | configs (`<folder>/configs/`) |

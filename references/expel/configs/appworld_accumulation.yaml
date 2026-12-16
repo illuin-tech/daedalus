@@ -1,7 +1,7 @@
 # Paper: Table 1, expel (appworld).
-# Output: outputs/baselines/expel/memory/appworld/
+# Output: outputs/baselines/expel/memory/appworld_l4/
 benchmark: appworld
-experiment_name: appworld
+experiment_name: appworld_l4
 appworld:
   dataset: train
 accumulation:

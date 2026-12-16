@@ -535,7 +535,6 @@ class AutomationBenchExplorer:
         variant_history: list[str],
         coverage_goal: str = "",
         coverage_tally: str = "",
-        **extra: Any,
     ) -> tuple[dict[str, Any] | None, list[dict]]:
         session = self._session(ctx)
         messages = [
@@ -547,8 +546,6 @@ class AutomationBenchExplorer:
                     current_task=current_task,
                     difficulty=difficulty,
                     variant_history=variant_history,
-                    nearest_task=extra.get("nearest_task", ""),
-                    nearest_path=extra.get("nearest_path", []),
                 ),
             },
             {

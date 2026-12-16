@@ -315,6 +315,11 @@ class ReActAgent:
             task_id=task_id,
             experiment_name=appworld_name,
         ) as world:
+            if instruction_override and self.cfg.generation.hide_active_task:
+                # A generated task in a borrowed world: show it, not the world's own task.
+                from daedalus.benchmarks.appworld.active_task import set_active_task
+
+                set_active_task(instruction_override)
             messages = self._build_initial_messages(
                 world, heuristics=heuristics, instruction_override=instruction_override
             )

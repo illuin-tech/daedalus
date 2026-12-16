@@ -43,9 +43,9 @@ class ExpeLConfig(MethodConfig):
     # a REMOVE carries once the list is over budget (`max_num_rules: 20`).
     max_num_rules: int = 20
     # L: successful trials per all-success critique call. 8 for ALFWorld/HotpotQA and 4 for
-    # WebShop in the paper; the ERL paper's re-implementation used 3, which is the default
-    # here because a τ² conversation is far longer than an ALFWorld episode.
-    success_batch_size: int = 3
+    # WebShop in the paper; 4 here because a τ² conversation is far longer than an ALFWorld
+    # episode.
+    success_batch_size: int = 4
     # Reflexion retries while gathering experience (`max_reflection_depth: 3`).
     max_retries: int = 3
     # ExpeL reflects with the policy model (`Reflection LLM = gpt-3.5-turbo`, same as its

@@ -1,4 +1,4 @@
-# Paper: Table 10 cumulative, with repetition.
+# Paper: Table 11 cumulative, with repetition.
 # Output: outputs/inference/appworld/memory-use/qwen3-emb_k5_with-repetition/
 benchmark: appworld
 experiment_name: qwen3-emb_k5_with-repetition

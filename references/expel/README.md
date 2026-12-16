@@ -2,7 +2,7 @@
 
 Re-implementation of ExpeL (Zhao et al., 2024) on daedalus's harness. Accumulation runs each
 training task with ReAct+Reflexion (up to 3 retries, Alg. 1), then walks every
-(success, failure) pair of the same task and every batch of *L* = 3 successes, letting the
+(success, failure) pair of the same task and every batch of *L* = 4 successes, letting the
 extraction LLM AGREE with, REMOVE, EDIT or ADD rules to **one shared insight list** capped at
 20 (Alg. 2). At test time the whole insight list, plus the *k* = 2 successful trajectories
 whose task is most similar (all-mpnet-base-v2 embeddings), are injected at task start, and
@@ -34,7 +34,7 @@ expel:
   extraction_model: "gpt-5.4"    # insight extraction
   extraction_reasoning_effort: "high"
   max_num_rules: 20              # insight list cap
-  success_batch_size: 3          # L
+  success_batch_size: 4          # L
   max_retries: 3                 # Reflexion retries when gathering experience
   reflection_model: null         # null = the solver model, as in ExpeL
   max_pairs_per_task: 3
@@ -63,7 +63,9 @@ recall is an embedding pass per task, not an LLM call.
   a trial fails) are re-written per benchmark in `extraction.py::_DOMAIN_CLAUSES`.
 - The acting prompt is daedalus's solver prompt, with the insight and few-shot blocks in its
   memory slot; ExpeL's few-shot wrapper is kept.
-- *L* = 3 rather than the paper's 4–8, because these trajectories are much longer.
+- *L* = 4, the paper's WebShop value, rather than its 8 for ALFWorld and HotpotQA, because
+  these trajectories are much longer. Table 19 of our paper uses *L* = 3
+  (`success_batch_size: 3`).
 - Reflexion's reflection prompt is daedalus's post-attempt reflection prompt (ExpeL ships
   none of its own).
 - On τ²-bench, Reflexion's reflector is gpt-5.4, the auxiliary model of every method in the
